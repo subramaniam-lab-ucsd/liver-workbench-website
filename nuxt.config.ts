@@ -9,7 +9,7 @@ export default defineNuxtConfig({
 
   app: {
     // Set base URL for GitHub Pages (change 'liver-workbench-mockup' to your repo name)
-    baseURL: process.env.NODE_ENV === 'production' ? '/liver-workbench-mockup/' : '/',
+    baseURL: process.env.NODE_ENV === 'production' ? '/liver-workbench-website/' : '/',
     head: {
       title: 'Liver Workbench - NIH Research Initiative',
       meta: [
