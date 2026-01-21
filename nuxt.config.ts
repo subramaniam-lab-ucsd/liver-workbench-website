@@ -3,8 +3,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxtjs/tailwindcss'],
-  
+
+  // Static site generation for GitHub Pages
+  ssr: false,
+
   app: {
+    // Set base URL for GitHub Pages (change 'liver-workbench-mockup' to your repo name)
+    baseURL: process.env.NODE_ENV === 'production' ? '/liver-workbench-mockup/' : '/',
     head: {
       title: 'Liver Workbench - NIH Research Initiative',
       meta: [
