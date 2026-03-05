@@ -47,6 +47,7 @@
             </div>
           </div>
 
+          <NuxtLink to="/ontology" class="nav-item">Ontology</NuxtLink>
           <NuxtLink to="/data-model" class="nav-item">Data Model</NuxtLink>
           <NuxtLink to="/diseases" class="nav-item">Diseases</NuxtLink>
           <NuxtLink to="/datasets" class="nav-item">Datasets</NuxtLink>
@@ -91,6 +92,7 @@
           <NuxtLink to="/liver-map/anatomical" class="block px-6 py-2 rounded-lg text-nih-gray-600 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Anatomical Map</NuxtLink>
           <NuxtLink to="/liver-map/cell" class="block px-6 py-2 rounded-lg text-nih-gray-600 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Cell Map</NuxtLink>
           
+          <NuxtLink to="/ontology" class="block px-4 py-3 rounded-lg text-nih-gray-700 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Ontology</NuxtLink>
           <NuxtLink to="/data-model" class="block px-4 py-3 rounded-lg text-nih-gray-700 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Data Model</NuxtLink>
           <NuxtLink to="/diseases" class="block px-4 py-3 rounded-lg text-nih-gray-700 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Diseases</NuxtLink>
           <NuxtLink to="/datasets" class="block px-4 py-3 rounded-lg text-nih-gray-700 hover:bg-nih-blue-50 hover:text-nih-blue-500 transition-colors" @click="mobileMenuOpen = false">Datasets</NuxtLink>
