@@ -92,21 +92,35 @@
       </div>
     </div>
 
-    <!-- Legend -->
+    <!-- Legend Dropdown -->
     <div class="viewer-legend" v-if="showLabels">
-      <div class="legend-title">Anatomical Regions</div>
-      <div
-        v-for="region in annotationRegions"
-        :key="region.id"
-        class="legend-item"
-        :class="{ active: selectedPart?.id === region.id, hovered: hoveredPart?.id === region.id }"
-        @click="selectRegionFromLegend(region)"
-        @mouseenter="highlightRegion(region)"
-        @mouseleave="unhighlightRegion()"
-      >
-        <span class="legend-dot" :style="{ backgroundColor: region.color }"></span>
-        <span class="legend-label">{{ region.label }}</span>
-      </div>
+      <button class="legend-toggle" @click="legendOpen = !legendOpen">
+        <span class="legend-toggle-text">Anatomical Regions</span>
+        <span class="legend-count">{{ annotationRegions.length }}</span>
+        <svg
+          class="legend-chevron"
+          :class="{ open: legendOpen }"
+          width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        >
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <Transition name="dropdown">
+        <div v-if="legendOpen" class="legend-list">
+          <div
+            v-for="region in annotationRegions"
+            :key="region.id"
+            class="legend-item"
+            :class="{ active: selectedPart?.id === region.id, hovered: hoveredPart?.id === region.id }"
+            @click="selectRegionFromLegend(region)"
+            @mouseenter="highlightRegion(region)"
+            @mouseleave="unhighlightRegion()"
+          >
+            <span class="legend-dot" :style="{ backgroundColor: region.color }"></span>
+            <span class="legend-label">{{ region.label }}</span>
+          </div>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>
@@ -152,6 +166,7 @@ const loadError = ref<string | null>(null)
 const autoRotate = ref(true)
 const showWireframe = ref(false)
 const showLabels = ref(true)
+const legendOpen = ref(false)
 const hoveredPart = ref<SelectedPartInfo | null>(null)
 const selectedPart = ref<SelectedPartInfo | null>(null)
 const tooltipPos = ref({ x: 0, y: 0 })
@@ -266,8 +281,8 @@ function initScene() {
 
   // Scene
   scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x0a0f1e)
-  scene.fog = new THREE.FogExp2(0x0a0f1e, 0.8)
+  scene.background = new THREE.Color(0xf0f4f8)
+  scene.fog = new THREE.FogExp2(0xf0f4f8, 0.6)
 
   // Camera
   camera = new THREE.PerspectiveCamera(
@@ -320,12 +335,12 @@ function initScene() {
 }
 
 function setupLighting() {
-  // Ambient light
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.4)
+  // Ambient light — brighter for light theme
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7)
   scene.add(ambientLight)
 
   // Main directional light
-  const mainLight = new THREE.DirectionalLight(0xffffff, 1.2)
+  const mainLight = new THREE.DirectionalLight(0xffffff, 1.0)
   mainLight.position.set(0.2, 0.3, 0.2)
   mainLight.castShadow = true
   mainLight.shadow.mapSize.width = 2048
@@ -339,32 +354,32 @@ function setupLighting() {
   scene.add(mainLight)
 
   // Fill light
-  const fillLight = new THREE.DirectionalLight(0x8ecae6, 0.5)
+  const fillLight = new THREE.DirectionalLight(0xd4e8f7, 0.6)
   fillLight.position.set(-0.2, 0.1, -0.1)
   scene.add(fillLight)
 
   // Rim light
-  const rimLight = new THREE.DirectionalLight(0xffb4a2, 0.3)
+  const rimLight = new THREE.DirectionalLight(0xffeedd, 0.35)
   rimLight.position.set(0, -0.1, -0.2)
   scene.add(rimLight)
 
   // Top light for overall illumination
-  const topLight = new THREE.DirectionalLight(0xffffff, 0.3)
+  const topLight = new THREE.DirectionalLight(0xffffff, 0.4)
   topLight.position.set(0, 0.5, 0)
   scene.add(topLight)
 
-  // Hemisphere light for natural feel
-  const hemiLight = new THREE.HemisphereLight(0xb1e1ff, 0xb97a20, 0.25)
+  // Hemisphere light for natural feel — sky blue to warm ground
+  const hemiLight = new THREE.HemisphereLight(0xdceefb, 0xf5ebe0, 0.45)
   scene.add(hemiLight)
 }
 
 function addEnvironment() {
-  // Subtle ground ring
+  // Subtle ground ring — light tint
   const ringGeometry = new THREE.RingGeometry(0.08, 0.15, 64)
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0x1a2744,
+    color: 0xc8d6e5,
     transparent: true,
-    opacity: 0.3,
+    opacity: 0.25,
     side: THREE.DoubleSide,
   })
   const ring = new THREE.Mesh(ringGeometry, ringMaterial)
@@ -372,8 +387,8 @@ function addEnvironment() {
   ring.position.y = -0.05
   scene.add(ring)
 
-  // Particle system for ambiance
-  const particleCount = 200
+  // Particle system for ambiance — subtle dots
+  const particleCount = 150
   const particleGeometry = new THREE.BufferGeometry()
   const positions = new Float32Array(particleCount * 3)
   for (let i = 0; i < particleCount; i++) {
@@ -383,11 +398,11 @@ function addEnvironment() {
   }
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   const particleMaterial = new THREE.PointsMaterial({
-    color: 0x4488ff,
-    size: 0.001,
+    color: 0x9ab3cc,
+    size: 0.0008,
     transparent: true,
-    opacity: 0.4,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.35,
+    blending: THREE.NormalBlending,
   })
   const particles = new THREE.Points(particleGeometry, particleMaterial)
   scene.add(particles)
@@ -445,10 +460,12 @@ async function loadModel() {
         // Map mesh to a region based on index
         const regionIndex = meshIndex % annotationRegions.value.length
         const region = annotationRegions.value[regionIndex]
-        meshParts.set(region.id, mesh)
-        mesh.userData.regionId = region.id
-        mesh.userData.regionLabel = region.label
-        mesh.userData.uberonId = region.uberonId
+        if (region) {
+          meshParts.set(region.id, mesh)
+          mesh.userData.regionId = region.id
+          mesh.userData.regionLabel = region.label
+          mesh.userData.uberonId = region.uberonId
+        }
 
         meshIndex++
       }
@@ -493,8 +510,8 @@ function createLabels() {
     canvas.width = 512
     canvas.height = 128
 
-    // Draw label background
-    ctx.fillStyle = 'rgba(10, 15, 30, 0.85)'
+    // Draw label background — light theme
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
     const metrics = ctx.measureText(region.label)
     const textWidth = Math.max(metrics.width, 100)
     const padding = 24
@@ -521,14 +538,24 @@ function createLabels() {
     ctx.lineWidth = 3
     ctx.stroke()
 
+    // Drop shadow effect (outer glow)
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.12)'
+    ctx.shadowBlur = 8
+    ctx.shadowOffsetY = 2
+
     // Dot
     ctx.fillStyle = region.color
     ctx.beginPath()
     ctx.arc(rectX + 18, 64, 6, 0, Math.PI * 2)
     ctx.fill()
 
-    // Text
-    ctx.fillStyle = '#ffffff'
+    // Reset shadow for text
+    ctx.shadowColor = 'transparent'
+    ctx.shadowBlur = 0
+    ctx.shadowOffsetY = 0
+
+    // Text — dark on light
+    ctx.fillStyle = '#1e293b'
     ctx.font = 'bold 22px Inter, sans-serif'
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
@@ -571,8 +598,9 @@ function onMouseMove(event: MouseEvent) {
   if (liverModel) {
     const intersects = raycaster.intersectObject(liverModel, true)
     
-    if (intersects.length > 0) {
-      const mesh = intersects[0].object as THREE.Mesh
+    const firstHit = intersects[0]
+    if (firstHit) {
+      const mesh = firstHit.object as THREE.Mesh
       if (mesh.userData.regionId) {
         canvasRef.value.style.cursor = 'pointer'
         
@@ -590,7 +618,7 @@ function onMouseMove(event: MouseEvent) {
             id: mesh.userData.regionId,
             name: mesh.userData.regionLabel,
             uberonId: mesh.userData.uberonId,
-            position: intersects[0].point,
+            position: firstHit.point,
           }
           emit('partHovered', hoveredPart.value)
         }
@@ -609,11 +637,12 @@ function onMouseMove(event: MouseEvent) {
 
 function highlightMesh(mesh: THREE.Mesh) {
   if (mesh.material instanceof THREE.MeshStandardMaterial) {
-    mesh.material = mesh.material.clone()
-    mesh.material.emissive = new THREE.Color(0x3388ff)
-    mesh.material.emissiveIntensity = 0.4
-    mesh.material.transparent = true
-    mesh.material.opacity = 0.95
+    const mat = mesh.material.clone()
+    mat.emissive = new THREE.Color(0x3388ff)
+    mat.emissiveIntensity = 0.4
+    mat.transparent = true
+    mat.opacity = 0.95
+    mesh.material = mat
   }
 }
 
@@ -658,11 +687,12 @@ function onMouseClick() {
 
 function selectMesh(mesh: THREE.Mesh) {
   if (mesh.material instanceof THREE.MeshStandardMaterial) {
-    mesh.material = mesh.material.clone()
-    mesh.material.emissive = new THREE.Color(0x44aaff)
-    mesh.material.emissiveIntensity = 0.6
-    mesh.material.transparent = true
-    mesh.material.opacity = 1.0
+    const mat = mesh.material.clone()
+    mat.emissive = new THREE.Color(0x44aaff)
+    mat.emissiveIntensity = 0.6
+    mat.transparent = true
+    mat.opacity = 1.0
+    mesh.material = mat
   }
 }
 
@@ -855,11 +885,11 @@ defineExpose({
   aspect-ratio: 4/3;
   border-radius: 16px;
   overflow: hidden;
-  background: #0a0f1e;
-  border: 1px solid rgba(68, 136, 255, 0.15);
+  background: #f0f4f8;
+  border: 1px solid #d1dbe6;
   box-shadow: 
-    0 0 40px rgba(32, 85, 138, 0.15),
-    inset 0 0 60px rgba(0, 0, 0, 0.3);
+    0 4px 24px rgba(0, 0, 0, 0.06),
+    0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .viewer-canvas {
@@ -880,7 +910,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 15, 30, 0.95);
+  background: rgba(240, 244, 248, 0.95);
   z-index: 20;
   backdrop-filter: blur(8px);
 }
@@ -917,7 +947,7 @@ defineExpose({
 }
 
 .loading-text {
-  color: rgba(255, 255, 255, 0.8);
+  color: #374151;
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 16px;
@@ -927,7 +957,7 @@ defineExpose({
 .loading-bar-track {
   width: 200px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: #d1dbe6;
   border-radius: 2px;
   margin: 0 auto 8px;
   overflow: hidden;
@@ -941,7 +971,7 @@ defineExpose({
 }
 
 .loading-percent {
-  color: rgba(255, 255, 255, 0.5);
+  color: #6b7280;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -953,7 +983,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 15, 30, 0.95);
+  background: rgba(240, 244, 248, 0.95);
   z-index: 20;
 }
 
@@ -968,7 +998,7 @@ defineExpose({
 }
 
 .error-text {
-  color: rgba(255, 255, 255, 0.7);
+  color: #374151;
   font-size: 14px;
   margin-bottom: 20px;
   max-width: 300px;
@@ -996,25 +1026,25 @@ defineExpose({
   position: absolute;
   z-index: 10;
   pointer-events: none;
-  background: rgba(10, 15, 30, 0.92);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(68, 136, 255, 0.3);
+  border: 1px solid #d1dbe6;
   border-radius: 10px;
   padding: 10px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .tooltip-name {
-  color: white;
+  color: #1e293b;
   font-weight: 600;
   font-size: 13px;
 }
 
 .tooltip-hint {
-  color: rgba(255, 255, 255, 0.4);
+  color: #9ca3af;
   font-size: 11px;
 }
 
@@ -1030,11 +1060,12 @@ defineExpose({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(10, 15, 30, 0.8);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(68, 136, 255, 0.15);
+  border: 1px solid #d1dbe6;
   border-radius: 12px;
   padding: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .control-btn {
@@ -1046,66 +1077,114 @@ defineExpose({
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
+  color: #6b7280;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .control-btn:hover {
-  background: rgba(68, 136, 255, 0.15);
-  color: white;
+  background: #eff6ff;
+  color: #20558a;
 }
 
 .control-btn.active {
-  background: rgba(68, 136, 255, 0.25);
-  color: #4488ff;
+  background: #dbeafe;
+  color: #2563eb;
 }
 
-/* Legend */
+/* Legend Dropdown */
 .viewer-legend {
   position: absolute;
   bottom: 16px;
   left: 16px;
   z-index: 5;
-  background: rgba(10, 15, 30, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(68, 136, 255, 0.15);
+  border: 1px solid #d1dbe6;
   border-radius: 12px;
-  padding: 12px;
-  max-height: 280px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(68, 136, 255, 0.3) transparent;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  min-width: 200px;
 }
 
-.legend-title {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
+.legend-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-radius: 12px;
+}
+
+.legend-toggle:hover {
+  background: #f3f6fa;
+}
+
+.legend-toggle-text {
+  color: #374151;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  letter-spacing: 0.3px;
+}
+
+.legend-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #dbeafe;
+  border-radius: 100px;
+}
+
+.legend-chevron {
+  margin-left: auto;
+  color: #9ca3af;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.legend-chevron.open {
+  transform: rotate(180deg);
+}
+
+.legend-list {
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d6e5 transparent;
+  padding: 0 6px 8px;
+  border-top: 1px solid #e5e7eb;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 6px 8px;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
 }
 
+.legend-item:first-child {
+  margin-top: 6px;
+}
+
 .legend-item:hover,
 .legend-item.hovered {
-  background: rgba(68, 136, 255, 0.1);
+  background: #eff6ff;
 }
 
 .legend-item.active {
-  background: rgba(68, 136, 255, 0.2);
+  background: #dbeafe;
 }
 
 .legend-dot {
@@ -1116,14 +1195,36 @@ defineExpose({
 }
 
 .legend-label {
-  color: rgba(255, 255, 255, 0.75);
+  color: #4b5563;
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .legend-item.active .legend-label {
-  color: white;
+  color: #1e293b;
+}
+
+/* Dropdown transition */
+.dropdown-enter-active {
+  transition: all 0.25s ease;
+  overflow: hidden;
+}
+.dropdown-leave-active {
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+.dropdown-enter-from,
+.dropdown-leave-to {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.dropdown-enter-to,
+.dropdown-leave-from {
+  max-height: 240px;
+  opacity: 1;
 }
 
 /* Transitions */

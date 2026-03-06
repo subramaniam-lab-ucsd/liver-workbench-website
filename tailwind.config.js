@@ -56,8 +56,8 @@ module.exports = {
                 }
             },
             fontFamily: {
-                sans: ['Inter', 'Source Sans 3', 'system-ui', 'sans-serif'],
-                heading: ['Inter', 'sans-serif']
+                sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                heading: ['Inter', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
                 'nav': '0 4px 6px -1px rgba(0, 51, 102, 0.1), 0 2px 4px -2px rgba(0, 51, 102, 0.1)',

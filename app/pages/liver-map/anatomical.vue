@@ -112,44 +112,57 @@
             </div>
 
             <!-- Region Selector Card -->
-            <div class="card">
-              <div class="card-body">
-                <h3 class="font-semibold text-nih-navy mb-4 flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-nih-blue-500 to-nih-teal flex items-center justify-center">
-                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                  </span>
-                  Anatomical Regions
-                </h3>
-                <ul class="space-y-1.5">
-                  <li
-                    v-for="region in regions"
-                    :key="region.id"
-                    class="flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all duration-200"
-                    :class="{
-                      'bg-nih-blue-50 shadow-sm ring-1 ring-nih-blue-200': selectedPart?.id === region.id,
-                      'bg-nih-gray-50 hover:bg-nih-blue-50/50': selectedPart?.id !== region.id
-                    }"
-                    @click="selectRegion(region)"
-                  >
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="w-3 h-3 rounded-full ring-2 ring-offset-1 transition-all"
-                        :style="{ backgroundColor: region.color }"
-                        :class="{ 'ring-nih-blue-300': selectedPart?.id === region.id, 'ring-transparent': selectedPart?.id !== region.id }"
-                      ></div>
-                      <div>
-                        <span class="text-sm font-medium text-nih-gray-700 block leading-tight">{{ region.label }}</span>
-                        <span class="text-[10px] text-nih-gray-400 font-mono">{{ region.uberonId }}</span>
+            <div class="card overflow-hidden">
+              <button
+                class="w-full flex items-center gap-2 p-5 text-left transition-colors hover:bg-nih-gray-50/50"
+                @click="regionsOpen = !regionsOpen"
+              >
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-nih-blue-500 to-nih-teal flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                  </svg>
+                </span>
+                <span class="font-semibold text-nih-navy flex-1">Anatomical Regions</span>
+                <span class="text-[10px] font-bold text-nih-blue-500 bg-nih-blue-50 rounded-full px-2 py-0.5">{{ regions.length }}</span>
+                <svg
+                  class="w-4 h-4 text-nih-gray-400 transition-transform duration-200"
+                  :class="{ 'rotate-180': regionsOpen }"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <Transition name="collapse">
+                <div v-if="regionsOpen" class="regions-list-wrapper">
+                  <ul class="space-y-1.5 px-5 pb-5 max-h-[320px] overflow-y-auto" style="scrollbar-width: thin;">
+                    <li
+                      v-for="region in regions"
+                      :key="region.id"
+                      class="flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all duration-200"
+                      :class="{
+                        'bg-nih-blue-50 shadow-sm ring-1 ring-nih-blue-200': selectedPart?.id === region.id,
+                        'bg-nih-gray-50 hover:bg-nih-blue-50/50': selectedPart?.id !== region.id
+                      }"
+                      @click="selectRegion(region)"
+                    >
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="w-3 h-3 rounded-full ring-2 ring-offset-1 transition-all"
+                          :style="{ backgroundColor: region.color }"
+                          :class="{ 'ring-nih-blue-300': selectedPart?.id === region.id, 'ring-transparent': selectedPart?.id !== region.id }"
+                        ></div>
+                        <div>
+                          <span class="text-sm font-medium text-nih-gray-700 block leading-tight">{{ region.label }}</span>
+                          <span class="text-[10px] text-nih-gray-400 font-mono">{{ region.uberonId }}</span>
+                        </div>
                       </div>
-                    </div>
-                    <svg class="w-4 h-4 text-nih-gray-400 transition-transform" :class="{ 'translate-x-0.5 text-nih-blue-500': selectedPart?.id === region.id }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                  </li>
-                </ul>
-              </div>
+                      <svg class="w-4 h-4 text-nih-gray-400 transition-transform" :class="{ 'translate-x-0.5 text-nih-blue-500': selectedPart?.id === region.id }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </li>
+                  </ul>
+                </div>
+              </Transition>
             </div>
 
             <!-- Quick Stats -->
@@ -304,6 +317,7 @@ const modelLoaded = ref(false)
 const isAutoRotating = ref(true)
 const isWireframe = ref(false)
 const areLabelsVisible = ref(true)
+const regionsOpen = ref(false)
 
 const regions: Region[] = [
   { id: 'right-lobe', label: 'Right Lobe', uberonId: 'UBERON:0001114', color: '#20558a' },
@@ -390,3 +404,25 @@ onMounted(() => {
   fetchOntologyData()
 })
 </script>
+
+<style scoped>
+.collapse-enter-active {
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+.collapse-leave-active {
+  transition: all 0.25s ease;
+  overflow: hidden;
+}
+.collapse-enter-from,
+.collapse-leave-to {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+.collapse-enter-to,
+.collapse-leave-from {
+  max-height: 500px;
+  opacity: 1;
+}
+</style>

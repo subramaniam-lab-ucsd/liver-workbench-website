@@ -5,14 +5,48 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   
   body {
     @apply font-sans antialiased text-nih-gray-800 bg-white;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'calt';
+    font-optical-sizing: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold text-nih-navy;
+    text-wrap: balance;
+  }
+
+  h1 {
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  h2 {
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  h3 {
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+
+  h4, h5, h6 {
+    letter-spacing: -0.01em;
+  }
+
+  /* Tabular numbers for data-heavy elements */
+  table, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Ensure no serif fonts leak through */
+  * {
+    font-family: inherit;
   }
 }
 
